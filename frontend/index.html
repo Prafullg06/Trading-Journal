@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeltaJournal - Premium Trading Journal & Analytics</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon"><i data-lucide="trending-up"></i></div>
+                    <span class="logo-text">Delta<span class="logo-accent">Journal</span></span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-tab="journal">
+                    <i data-lucide="book-open"></i>
+                    <span>Trade Journal</span>
+                </button>
+                <button class="nav-item" data-tab="coach">
+                    <i data-lucide="sparkles"></i>
+                    <span>AI Trade Coach</span>
+                </button>
+                <button class="nav-item" data-tab="delta">
+                    <i data-lucide="activity"></i>
+                    <span>Delta Exchange</span>
+                </button>
+
+                <button class="nav-item" data-tab="settings">
+                    <i data-lucide="settings"></i>
+                    <span>Settings & Sync</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="connection-status">
+                    <span class="status-indicator online" id="db-status-dot"></span>
+                    <span id="db-status-text">MySQL Connecting...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h1 id="page-title">Dashboard Overview</h1>
+                    <p class="header-subtitle" id="page-subtitle">Analyze your trade statistics and progression.</p>
+                </div>
+                
+                <!-- Source Filter Toggle -->
+                <div class="header-source-toggle" id="header-source-toggle">
+                    <span class="source-label">Filter Source:</span>
+                    <div class="source-btn-group">
+                        <button class="btn-source active" data-source="all">All</button>
+                        <button class="btn-source" data-source="delta">
+                            <i data-lucide="activity"></i>
+                            <span>Delta Synced</span>
+                        </button>
+                        <button class="btn-source" data-source="manual">
+                            <i data-lucide="user"></i>
+                            <span>Manual Log</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-sync-now">
+                        <i data-lucide="refresh-cw"></i>
+                        <span>Sync Delta Exchange</span>
+                    </button>
+                    <button class="btn btn-primary" id="btn-add-trade">
+                        <i data-lucide="plus"></i>
+                        <span>Log New Trade</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Screens -->
+            <div class="content-body">
+                <!-- 1. DASHBOARD VIEW -->
+                <section class="tab-panel active" id="panel-dashboard">
+                    <!-- Metrics Summary Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card card-gradient-pnl">
+                            <div class="metric-info">
+                                <span class="metric-label">Net Profit & Loss</span>
+                                <h2 class="metric-value" id="stat-net-pnl">₹0.00</h2>
+                                <span class="metric-subtext" id="stat-fees">Fees: ₹0.00</span>
+                            </div>
+                            <div class="metric-icon bg-pnl"><i data-lucide="wallet"></i></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <span class="metric-label">Win Rate</span>
+                                <h2 class="metric-value" id="stat-win-rate">0.0%</h2>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" id="stat-win-rate-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="metric-icon bg-blue"><i data-lucide="target"></i></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <span class="metric-label">Profit Factor</span>
+                                <h2 class="metric-value" id="stat-profit-factor">0.00</h2>
+                                <span class="metric-subtext">Gross W / Gross L</span>
+                            </div>
+                            <div class="metric-icon bg-purple"><i data-lucide="percent"></i></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <span class="metric-label">Total Trades</span>
+                                <h2 class="metric-value" id="stat-total-trades">0</h2>
+                                <span class="metric-subtext" id="stat-ev">Expected Value: ₹0.00</span>
+                            </div>
+                            <div class="metric-icon bg-orange"><i data-lucide="hash"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- Charts & Performance Analysis Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Chart 1: Equity Curve -->
+                        <div class="chart-card span-two-cols">
+                            <div class="card-header">
+                                <h3>Cumulative Performance (Equity Curve)</h3>
+                                <p class="card-subtitle">Realized P&L over time</p>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-equity"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Chart 2: Daily P&L -->
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3>Daily P&L Performance</h3>
+                                <p class="card-subtitle">Profits and losses grouped by day</p>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-daily"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 3: Mistakes Impact -->
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3>Behavioral Mistakes Cost</h3>
+                                <p class="card-subtitle">Accumulated losses per mistake category</p>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-mistakes"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 4: Long vs Short Comparison -->
+                        <div class="chart-card span-two-cols">
+                            <div class="card-header">
+                                <h3>Long vs. Short Skew</h3>
+                                <p class="card-subtitle">P&L and Win Rate split by trade direction</p>
+                            </div>
+                            <div class="skew-comparison">
+                                <div class="skew-bar-section">
+                                    <div class="skew-label-row">
+                                        <span>Long Win Rate</span>
+                                        <span id="skew-long-wr">0%</span>
+                                    </div>
+                                    <div class="skew-progress">
+                                        <div class="skew-progress-fill long-bg" id="skew-long-wr-bar" style="width: 0%"></div>
+                                    </div>
+                                    <div class="skew-pnl-label">Long P&L: <span id="skew-long-pnl" class="neutral-text">₹0.00</span></div>
+                                </div>
+                                <div class="skew-bar-section">
+                                    <div class="skew-label-row">
+                                        <span>Short Win Rate</span>
+                                        <span id="skew-short-wr">0%</span>
+                                    </div>
+                                    <div class="skew-progress">
+                                        <div class="skew-progress-fill short-bg" id="skew-short-wr-bar" style="width: 0%"></div>
+                                    </div>
+                                    <div class="skew-pnl-label">Short P&L: <span id="skew-short-pnl" class="neutral-text">₹0.00</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. JOURNAL VIEW -->
+                <section class="tab-panel" id="panel-journal">
+                    <!-- Filter and Search Bar -->
+                    <div class="filter-bar">
+                        <div class="filter-group search-input-group">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" id="filter-search" placeholder="Search asset (e.g. BTCUSDT)...">
+                        </div>
+                        <div class="filter-group">
+                            <select id="filter-direction">
+                                <option value="">All Directions</option>
+                                <option value="LONG">Long</option>
+                                <option value="SHORT">Short</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <select id="filter-outcome">
+                                <option value="">All Outcomes</option>
+                                <option value="WIN">Wins</option>
+                                <option value="LOSS">Losses</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <select id="filter-mistakes">
+                                <option value="">All Mistakes</option>
+                                <option value="clean">No Mistakes</option>
+                                <option value="any">Has Mistakes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Journal Table -->
+                    <div class="table-container">
+                        <table class="journal-table" id="journal-table">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>Type</th>
+                                    <th>Entry Date</th>
+                                    <th>Entry Price</th>
+                                    <th>Exit Price</th>
+                                    <th>Size</th>
+                                    <th>Realized P&L</th>
+                                    <th>Fees</th>
+                                    <th>Mistakes / Tags</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="journal-table-body">
+                                <!-- Dynamic trade entries will be rendered here -->
+                            </tbody>
+                        </table>
+                        <div class="empty-state" id="journal-empty-state">
+                            <i data-lucide="inbox"></i>
+                            <p>No trades logged yet. Click "Log New Trade" or "Sync Delta Exchange" to start!</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. AI COACH & MONTHLY SUMMARY VIEW -->
+                <section class="tab-panel" id="panel-coach">
+
+                    <div class="coach-container">
+                        <!-- Left Panel: Month Selection & Monthly Stats -->
+                        <div class="coach-left">
+                            <div class="coach-card select-month-card">
+                                <h3>Select Review Period</h3>
+                                <p class="card-subtitle">Review performance patterns for a specific month.</p>
+                                <div class="form-group select-period-group">
+                                    <label for="coach-month-select">Trading Month</label>
+                                    <select id="coach-month-select" class="form-control">
+                                        <option value="all">All-Time Performance</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="coach-card period-stats-card">
+                                <h3>Period Statistics</h3>
+                                <div class="period-stats-list">
+                                    <div class="pstat-item">
+                                        <span class="pstat-label">Net Profit & Loss</span>
+                                        <span class="pstat-value" id="cstat-pnl">₹0.00</span>
+                                    </div>
+                                    <div class="pstat-item">
+                                        <span class="pstat-label">Win Rate</span>
+                                        <span class="pstat-value" id="cstat-winrate">0.0%</span>
+                                    </div>
+                                    <div class="pstat-item">
+                                        <span class="pstat-label">Total Trades</span>
+                                        <span class="pstat-value" id="cstat-trades">0</span>
+                                    </div>
+                                    <div class="pstat-item">
+                                        <span class="pstat-label">Avg Win / Loss</span>
+                                        <span class="pstat-value" id="cstat-ratio">0.00 / 0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: AI Improvement Coach Insights -->
+                        <div class="coach-right">
+                            <div class="coach-card ai-insights-card">
+                                <div class="ai-header">
+                                    <div class="ai-icon"><i data-lucide="sparkles"></i></div>
+                                    <div class="ai-title-group">
+                                        <h3>AI Trading Coach Insights</h3>
+                                        <p class="card-subtitle">Actionable analysis derived from your historical trade logs.</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="ai-insights-list" id="ai-insights-container">
+                                    <!-- Dynamic insights injected here -->
+                                </div>
+                            </div>
+
+                            <!-- Cost of Behavioral Mistakes -->
+                            <div class="coach-card mistakes-leaderboard-card">
+                                <h3>Behavioral Leakage Leaderboard</h3>
+                                <p class="card-subtitle">Mistakes that cost you the most this period.</p>
+                                <div class="leak-table-container">
+                                    <table class="leak-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Mistake Tag</th>
+                                                <th>Occurrences</th>
+                                                <th>Financial Impact</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="coach-mistakes-table-body">
+                                            <!-- Dynamic rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. DELTA EXCHANGE VIEW -->
+                <section class="tab-panel" id="panel-delta">
+
+                    <!-- Metrics Summary Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card card-gradient-pnl">
+                            <div class="metric-info">
+                                <span class="metric-label">Delta Net Profit & Loss</span>
+                                <h2 class="metric-value" id="delta-stat-net-pnl">₹0.00</h2>
+                                <span class="metric-subtext" id="delta-stat-fees">Fees: ₹0.00</span>
+                            </div>
+                            <div class="metric-icon bg-pnl"><i data-lucide="wallet"></i></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <span class="metric-label">Delta Win Rate</span>
+                                <h2 class="metric-value" id="delta-stat-win-rate">0.0%</h2>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" id="delta-stat-win-rate-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="metric-icon bg-blue"><i data-lucide="target"></i></div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-info">
+                                <span class="metric-label">Total Synced Trades</span>
+                                <h2 class="metric-value" id="delta-stat-total-trades">0</h2>
+                                <span class="metric-subtext" id="delta-stat-last-sync">Last synced: Never</span>
+                            </div>
+                            <div class="metric-icon bg-orange"><i data-lucide="refresh-cw"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- Main Delta Dashboard Layout -->
+                    <div class="delta-dashboard-grid">
+                        <!-- Left Panel: Connection Settings & Sync Control -->
+                        <div class="delta-left-panel">
+                            <!-- Delta Exchange API Credentials Form (Moved from settings) -->
+                            <div class="settings-card">
+                                <div class="card-header-icon">
+                                    <i data-lucide="key-round" class="accent-purple"></i>
+                                    <div>
+                                        <h3>Delta Exchange API Credentials</h3>
+                                        <p class="card-subtitle">Connect your Delta Exchange account to auto-sync fills.</p>
+                                    </div>
+                                </div>
+                                
+                                <form id="form-settings" class="settings-form">
+                                    <div class="form-row">
+                                        <div class="form-group col-md-12">
+                                            <label for="input-api-key">API Key</label>
+                                            <input type="text" id="input-api-key" class="form-control" placeholder="Enter Delta Exchange API Key">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-12">
+                                            <label for="input-api-secret">API Secret Key</label>
+                                            <input type="password" id="input-api-secret" class="form-control" placeholder="Enter API Secret Key">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-12">
+                                            <label for="select-api-url">API Region / Base URL</label>
+                                            <select id="select-api-url" class="form-control">
+                                                <option value="https://api.india.delta.exchange">Delta Exchange India (api.india.delta.exchange)</option>
+                                                <option value="https://api.delta.exchange">Delta Exchange Global (api.delta.exchange)</option>
+                                                <option value="https://testnet-api.delta.exchange">Delta Global Testnet (testnet-api.delta.exchange)</option>
+                                                <option value="https://cdn-ind.testnet.deltaex.org">Delta India Testnet (cdn-ind.testnet.deltaex.org)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-row" style="display:none;">
+                                        <div class="form-group col-md-12">
+                                            <label for="input-cors-proxy">CORS Proxy URL (Optional)</label>
+                                            <input type="url" id="input-cors-proxy" class="form-control" placeholder="Optional">
+                                        </div>
+                                    </div>
+                                    <div class="form-row" style="margin-top: 12px;">
+                                        <button type="submit" class="btn btn-primary btn-full-width">
+                                            <i data-lucide="save"></i>
+                                            <span>Save API Config</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="settings-card" style="margin-top: 24px;">
+                                <div class="card-header-icon">
+                                    <i data-lucide="refresh-cw" class="accent-blue"></i>
+                                    <div>
+                                        <h3>Sync Control</h3>
+                                        <p class="card-subtitle">Sync your trades from Delta Exchange.</p>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 16px;">
+                                    <button class="btn btn-primary btn-full-width" id="btn-delta-sync-now">
+                                        <i data-lucide="refresh-cw"></i>
+                                        <span>Sync Delta Exchange</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Historical Limit Warning Card -->
+                            <div class="settings-card" style="margin-top: 24px; border-left: 4px solid var(--color-orange);">
+                                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                                    <i data-lucide="alert-circle" style="color: var(--color-orange); flex-shrink: 0; margin-top: 2px; width: 18px; height: 18px;"></i>
+                                    <div>
+                                        <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 4px;">Historical Trade Limits</h4>
+                                        <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
+                                            Delta Exchange's API restricts raw fills history to the last 90 days. 
+                                            To view older trades (e.g., 6 months or more), download your Trade History CSV from the Delta Exchange Web Portal and upload it using the **CSV History Importer** on the Settings tab.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Time P&L Charts -->
+                        <div class="delta-right-panel">
+                            <!-- Hourly P&L Chart -->
+                            <div class="chart-card">
+                                <div class="card-header">
+                                    <h3>Specific Time P&L (Hourly Distribution)</h3>
+                                    <p class="card-subtitle">Profit/Loss aggregated by Hour of Day (local time)</p>
+                                </div>
+                                <div class="chart-wrapper" style="height: 240px;">
+                                    <canvas id="chart-delta-hourly"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Session Breakdown -->
+                            <div class="chart-card" style="margin-top: 24px;">
+                                <div class="card-header">
+                                    <h3>Market Session Performance</h3>
+                                    <p class="card-subtitle">P&L by trading session (Asian, London, New York)</p>
+                                </div>
+                                <div class="chart-wrapper" style="height: 240px;">
+                                    <canvas id="chart-delta-sessions"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Synced Trades Time Log Table -->
+                    <div class="table-container" style="margin-top: 32px;">
+                        <div class="card-header" style="padding: 20px 20px 0 20px;">
+                            <h3>Synced Trades Detailed Time Log</h3>
+                            <p class="card-subtitle">Comprehensive history of synced trades with specific entry/exit times and durations</p>
+                        </div>
+                        <table class="journal-table" id="delta-trades-table" style="margin-top: 12px;">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>Direction</th>
+                                    <th>Specific Entry Time</th>
+                                    <th>Specific Exit Time</th>
+                                    <th>Holding Duration</th>
+                                    <th>Entry Price</th>
+                                    <th>Exit Price</th>
+                                    <th>Size</th>
+                                    <th>Fees</th>
+                                    <th>Net P&L</th>
+                                </tr>
+                            </thead>
+                            <tbody id="delta-trades-table-body">
+                                <!-- Dynamic rows injected here -->
+                            </tbody>
+                        </table>
+                        <div class="empty-state" id="delta-trades-empty-state">
+                            <i data-lucide="inbox"></i>
+                            <p>No synced Delta Exchange trades found. Configure API credentials and click Sync to import.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. SETTINGS & SYNC VIEW -->
+                <section class="tab-panel" id="panel-settings">
+                    <div class="settings-container">
+                        <!-- CSV Importer -->
+                        <div class="settings-card">
+                            <div class="card-header-icon">
+                                <i data-lucide="file-spreadsheet" class="accent-blue"></i>
+                                <div>
+                                    <h3>CSV History Importer</h3>
+                                    <p class="card-subtitle">Import trade files exported from Delta Exchange or custom sheets.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="csv-import-box" id="csv-dropzone">
+                                <i data-lucide="upload-cloud" class="upload-icon"></i>
+                                <p class="upload-title">Drag and drop your trade CSV file here</p>
+                                <p class="upload-sub">or click to browse local files</p>
+                                <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                            </div>
+                            
+                            <div class="csv-templates">
+                                <span class="template-label">Download template format:</span>
+                                <a href="#" class="template-link" id="btn-download-template">
+                                    <i data-lucide="download"></i>
+                                    <span>TradingJournal_Template.csv</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Local Database Management -->
+                        <div class="settings-card">
+                            <div class="card-header-icon">
+                                <i data-lucide="database" class="accent-orange"></i>
+                                <div>
+                                    <h3>Database Sync & Backup</h3>
+                                    <p class="card-subtitle">Wipe or export your MySQL database JSON file at any time.</p>
+                                </div>
+                            </div>
+                            <div class="db-status-panel">
+                                <div class="db-param-grid">
+                                    <div class="db-param">
+                                        <span class="db-param-label">Database Storage</span>
+                                        <span class="db-param-value">MySQL Database</span>
+                                    </div>
+                                    <div class="db-param">
+                                        <span class="db-param-label">Status</span>
+                                        <span class="db-param-value" id="mysql-status-text" style="color: var(--color-profit);">Connected</span>
+                                    </div>
+                                    <div class="db-param">
+                                        <span class="db-param-label">Total Logged Trades</span>
+                                        <span class="db-param-value" id="db-param-trades">0 trades</span>
+                                    </div>
+                                    <div class="db-param">
+                                        <span class="db-param-label">Location</span>
+                                        <span class="db-param-value">Localhost (3306)</span>
+                                    </div>
+                                </div>
+                                <div class="db-actions" style="display: flex; gap: 12px;">
+                                    <button class="btn btn-secondary" id="btn-export-db" style="flex: 1;">
+                                        <i data-lucide="download"></i>
+                                        <span>Export Database Backup</span>
+                                    </button>
+                                    <button class="btn btn-secondary" id="btn-import-db-trigger" style="flex: 1;">
+                                        <i data-lucide="upload"></i>
+                                        <span>Restore From Backup</span>
+                                    </button>
+                                    <button class="btn btn-secondary btn-delete" id="btn-clear-db" style="flex: 1;">
+                                        <i data-lucide="trash-2"></i>
+                                        <span>Wipe Database</span>
+                                    </button>
+                                    <input type="file" id="db-import-file-input" accept=".json" style="display: none;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+            </div>
+        </main>
+    </div>
+
+    <!-- LOG TRADE MODAL -->
+    <div class="modal-overlay" id="trade-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Log Trade Entry</h3>
+                <button class="btn-close-modal" id="btn-close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="form-trade">
+                    <input type="hidden" id="input-trade-id">
+                    
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="input-asset">Asset / Ticker *</label>
+                            <input type="text" id="input-asset" class="form-control" placeholder="e.g. BTCUSDT" required>
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="input-direction">Direction *</label>
+                            <select id="input-direction" class="form-control" required>
+                                <option value="LONG">Long</option>
+                                <option value="SHORT">Short</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="input-entry-time">Entry Time *</label>
+                            <input type="datetime-local" id="input-entry-time" class="form-control" required>
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="input-exit-time">Exit Time</label>
+                            <input type="datetime-local" id="input-exit-time" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-4">
+                            <label for="input-entry-price">Entry Price *</label>
+                            <input type="number" id="input-entry-price" class="form-control" step="any" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group col-4">
+                            <label for="input-exit-price">Exit Price</label>
+                            <input type="number" id="input-exit-price" class="form-control" step="any" placeholder="0.00">
+                        </div>
+                        <div class="form-group col-4">
+                            <label for="input-size">Size / Quantity *</label>
+                            <input type="number" id="input-size" class="form-control" step="any" placeholder="1.0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="input-pnl">Realized P&L (Manual override)</label>
+                            <input type="number" id="input-pnl" class="form-control" step="any" placeholder="Auto-calculated if empty">
+                        </div>
+                        <div class="form-group col-6">
+                            <label for="input-fees">Fees Paid</label>
+                            <input type="number" id="input-fees" class="form-control" step="any" value="0.00">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Behavioral Mistakes / Tags</label>
+                        <p class="field-desc">Select mistakes made during this trade to power AI coach analysis.</p>
+                        <div class="mistake-tags-select" id="mistake-tags-container">
+                            <span class="tag-option" data-tag="FOMO">FOMO</span>
+                            <span class="tag-option" data-tag="Overtrading">Overtrading</span>
+                            <span class="tag-option" data-tag="Chasing Pump">Chasing Pump</span>
+                            <span class="tag-option" data-tag="No Stop Loss">No Stop Loss</span>
+                            <span class="tag-option" data-tag="Early Exit">Early Exit</span>
+                            <span class="tag-option" data-tag="Late Entry">Late Entry</span>
+                            <span class="tag-option" data-tag="Over-leveraging">Over-leveraging</span>
+                            <span class="tag-option" data-tag="Revenge Trading">Revenge Trading</span>
+                            <span class="tag-option tag-success" data-tag="Proper Execution">Proper Execution</span>
+                        </div>
+                        <input type="hidden" id="input-mistakes">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-notes">Trade Notes / Strategy Setup</label>
+                        <textarea id="input-notes" class="form-control" rows="3" placeholder="Explain your entry trigger, chart setup, mental state, and lessons learned..."></textarea>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="btn-cancel-trade">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btn-submit-trade">Save Trade</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Notification Toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
