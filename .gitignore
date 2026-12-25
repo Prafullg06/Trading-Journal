@@ -12,5 +12,9 @@ __pycache__/
 # Environment variables (secret credentials)
 .env
 
+# Journal backups
+journal-backup-*.json
+DeltaJournal_Backup_*.json
+
 # VS Code settings
 .vscode/
